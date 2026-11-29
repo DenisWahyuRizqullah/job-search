@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobSearch — Local AI Job Ledger</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Theme 01: Swiss Typographic Grid */
+    :root {
+      --p-bg: #F9F9F7;
+      --p-surface: #FFFFFF;
+      --p-surface-alt: #F1F1ED;
+      --p-surface-hover: #F5F5F0;
+      --p-ink: #111111;
+      --p-muted: #555555;
+      --p-border: #111111;
+      --p-border-soft: #D6D6CE;
+      --p-accent: #D9381E;
+      --p-accent-ink: #FFFFFF;
+      --p-accent-soft: #FCECE9;
+      --p-good: #116644;
+      --p-good-soft: #E5F3EC;
+      --p-warn: #A15C07;
+      --p-warn-soft: #FCF2DF;
+      --p-info: #1A4E8A;
+      --p-info-soft: #E6EFF8;
+      --p-radius: 0px;
+      --p-radius-sm: 0px;
+      --p-shadow: none;
+      --p-border-w: 1px;
+      --p-font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --p-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --p-font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--p-bg);
+      color: var(--p-ink);
+      font-family: var(--p-font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--p-accent);
+      color: var(--p-accent-ink);
+      padding: 10px 16px;
+      z-index: 1000;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 16px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .p-wrap {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 22px 40px;
+    }
+
+    .p-surface {
+      background: var(--p-surface);
+      border: var(--p-border-w) solid var(--p-border);
+      border-radius: var(--p-radius);
+      box-shadow: var(--p-shadow);
+    }
+
+    .p-h1 {
+      margin: 0;
+      font-family: var(--p-font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--p-ink);
+    }
+
+    .p-mono,
+    .b-score-high,
+    .b-score-mid,
+    .b-new,
+    .det-fact-val,
+    .card-index {
+      font-variant-numeric: tabular-nums;
+    }
+    .p-mono { font-family: var(--p-font-mono); }
+
+    /* Masthead */
+    .p-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: var(--p-border-w) solid var(--p-border);
+    }
+    .topbar-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-sub {
+      font-size: 11.5px;
+      color: var(--p-muted);
+    }
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--p-muted);
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Controls */
+    .p-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--p-radius-sm);
+      border: var(--p-border-w) solid var(--p-border);
+      background: var(--p-surface);
+      color: var(--p-ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.13s ease, border-color 0.13s ease;
+      white-space: nowrap;
+    }
+    .p-btn:hover { background: var(--p-surface-alt); }
+    .p-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .p-btn:disabled:hover { background: var(--p-surface); }
+    .p-btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .p-btn-xs { height: 26px; padding: 0 8px; font-size: 11px; }
+    .p-btn-primary {
+      background: var(--p-accent);
+      border-color: var(--p-accent);
+      color: var(--p-accent-ink);
+    }
+    .p-btn-primary:hover { filter: brightness(0.93); background: var(--p-accent); }
+
+    .p-triage {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--p-radius-sm);
+      border: var(--p-border-w) solid var(--p-border-soft);
+      background: var(--p-surface);
+      color: var(--p-ink);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.13s ease, border-color 0.13s ease;
+      white-space: nowrap;
+    }
+    .p-triage:hover { background: var(--p-surface-alt); border-color: var(--p-border); }
+    .p-triage.p-btn-xs { height: 26px; padding: 0 8px; font-size: 11px; }
+    .p-triage[data-active="true"][data-act="saved"] {
+      background: var(--p-warn-soft);
+      border-color: var(--p-warn);
+      color: var(--p-warn);
+    }
+    .p-triage[data-active="true"][data-act="applied"] {
+      background: var(--p-info-soft);
+      border-color: var(--p-info);
+      color: var(--p-info);
+    }
+    .p-triage[data-active="true"][data-act="skipped"] {
+      background: var(--p-surface-alt);
+      border-color: var(--p-muted);
+      color: var(--p-muted);
+    }
+
+    .p-control {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--p-radius-sm);
+      border: var(--p-border-w) solid var(--p-border);
+      background: var(--p-surface);
+      color: var(--p-ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .p-control:focus { border-color: var(--p-accent); }
+    .p-search-wrap { flex: 1; min-width: 210px; display: flex; }
+    .p-search { width: 100%; }
+
+    /* Segmented Bars */
+    .p-seg-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: var(--p-radius-sm);
+      border: var(--p-border-w) solid var(--p-border-soft);
+      background: var(--p-surface-alt);
+      flex-wrap: wrap;
+    }
+    .p-seg-bar.view-switch { border-color: var(--p-border); }
+    .p-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--p-muted);
+      padding: 5px 10px;
+      border-radius: var(--p-radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.13s ease, color 0.13s ease;
+      white-space: nowrap;
+    }
+    .p-seg-btn:hover { color: var(--p-ink); }
+    .p-seg-btn.active {
+      background: var(--p-ink);
+      color: var(--p-surface);
+    }
+    .seg-count { font-size: 10.5px; opacity: 0.78; }
+
+    /* Badges & Score Meter */
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--p-radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .b-score-high { background: var(--p-good-soft); color: var(--p-good); font-family: var(--p-font-mono); }
+    .b-score-mid { background: var(--p-warn-soft); color: var(--p-warn); font-family: var(--p-font-mono); }
+    .b-accent { background: var(--p-accent-soft); color: var(--p-accent); }
+    .b-saved { background: var(--p-warn-soft); color: var(--p-warn); }
+    .b-applied { background: var(--p-info-soft); color: var(--p-info); }
+    .b-skipped { background: var(--p-surface-alt); color: var(--p-muted); }
+    .b-neutral { background: var(--p-surface-alt); color: var(--p-ink); border: 1px solid var(--p-border-soft); }
+    .b-new { background: var(--p-accent); color: var(--p-accent-ink); font-family: var(--p-font-mono); font-size: 10px; }
+
+    .score-meter { display: inline-flex; align-items: center; gap: 2px; }
+    .score-pip { width: 5px; height: 12px; background: var(--p-border-soft); }
+    .score-pip.on { background: var(--p-good); }
+    .score-pip.on.hi { background: var(--p-accent); }
+
+    /* Filter Row & Alert */
+    .p-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .load-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      background: var(--p-accent-soft);
+      border: 1px solid var(--p-accent);
+      color: var(--p-accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .load-alert.info {
+      background: var(--p-good-soft);
+      border-color: var(--p-good);
+      color: var(--p-good);
+    }
+    .load-alert.open { display: flex; }
+
+    /* Model A1: Index Ledger */
+    .ly-split {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .ly-list-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ly-detail-sticky {
+      position: sticky;
+      top: 16px;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .p-card {
+      background: var(--p-surface);
+      border: var(--p-border-w) solid var(--p-border-soft);
+      border-radius: var(--p-radius);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.13s ease, background-color 0.13s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .p-card:hover { border-color: var(--p-border); background: var(--p-surface-hover); }
+    .p-card.is-selected { border-color: var(--p-accent); box-shadow: inset 3px 0 0 var(--p-accent); }
+    .p-card.is-skipped { opacity: 0.55; }
+
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-head-left { display: flex; gap: 9px; min-width: 0; }
+    .card-index { font-family: var(--p-font-mono); font-size: 12px; font-weight: 600; color: var(--p-accent); padding-top: 2px; flex-shrink: 0; }
+    .card-title { font-family: var(--p-font-display); font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--p-ink); }
+    .card-company { font-size: 12.5px; font-weight: 600; color: var(--p-muted); margin-top: 2px; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 12px; color: var(--p-muted); margin-top: 8px; }
+    .card-salary { color: var(--p-ink); font-weight: 600; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+
+    /* Model 1C: Tabular Matrix + Drawer */
+    .ly-table-wrap { overflow-x: auto; }
+    .p-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .p-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: var(--p-font-mono);
+      color: var(--p-muted);
+      border-bottom: var(--p-border-w) solid var(--p-border);
+      background: var(--p-surface-alt);
+      white-space: nowrap;
+    }
+    .p-table td { padding: 10px 12px; border-bottom: 1px solid var(--p-border-soft); vertical-align: middle; }
+    .p-table tr.job-tr { cursor: pointer; transition: background-color 0.12s ease; }
+    .p-table tr.job-tr:hover { background: var(--p-surface-hover); }
+    .p-table tr.job-tr.is-selected { background: var(--p-accent-soft); }
+    .p-table tr.job-tr.is-skipped td { opacity: 0.6; }
+    .td-salary { font-size: 12px; max-width: 185px; white-space: normal; line-height: 1.35; }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.48);
+      z-index: 150;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-sheet {
+      width: min(640px, 95vw);
+      height: 100%;
+      background: var(--p-surface);
+      color: var(--p-ink);
+      border-left: var(--p-border-w) solid var(--p-border);
+      overflow-y: auto;
+      padding: 22px 24px 36px;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.28);
+    }
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--p-border-soft);
+    }
+
+    /* Shared Detail Dossier */
+    .det-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: var(--p-border-w) solid var(--p-border-soft);
+    }
+    .det-title { margin: 0; font-family: var(--p-font-display); font-size: 21px; line-height: 1.25; color: var(--p-ink); }
+    .det-sub { font-size: 13.5px; font-weight: 600; color: var(--p-muted); margin-top: 3px; }
+    .det-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin: 14px 0; }
+    .det-fact { background: var(--p-surface-alt); border: 1px solid var(--p-border-soft); padding: 8px 10px; }
+    .det-fact-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--p-muted); font-family: var(--p-font-mono); font-weight: 600; }
+    .det-fact-val { font-size: 12.5px; font-weight: 600; color: var(--p-ink); margin-top: 2px; word-break: break-word; }
+    .det-match-box { background: var(--p-good-soft); border: 1px solid var(--p-good); padding: 12px 14px; margin: 14px 0; }
+    .det-match-box h3 { margin: 0 0 6px; font-size: 12.5px; color: var(--p-good); font-family: var(--p-font-mono); text-transform: uppercase; letter-spacing: 0.03em; }
+    .det-match-box ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    .det-skills { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; }
+    .det-skill { font-family: var(--p-font-mono); font-size: 11.5px; padding: 3px 8px; background: var(--p-surface-alt); border: 1px solid var(--p-border-soft); color: var(--p-ink); }
+    .det-section h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--p-muted); font-family: var(--p-font-mono); }
+    .det-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.5; }
+    .det-empty-note { margin: 0; font-size: 13px; color: var(--p-muted); }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(217, 56, 30, 0.1);
+      border: 3px dashed var(--p-accent);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .drop-overlay.active { display: flex; }
+    .drop-box { background: var(--p-surface); color: var(--p-ink); padding: 18px 26px; border: 1px solid var(--p-border); font-weight: 700; font-size: 15px; }
+
+    @media (max-width: 860px) {
+      .p-wrap { padding: 14px 14px 32px; }
+      .ly-split { grid-template-columns: 1fr; }
+      .ly-list-scroll { max-height: 50vh; }
+      .ly-detail-sticky { max-height: none; position: static; }
+      .drawer-sheet { padding: 16px 16px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-view">Skip to job listings</a>
+
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-box">Drop a jobs.json file here to load listings</div>
+  </div>
+
+  <div class="p-wrap">
+    <header class="p-topbar">
+      <div>
+        <div class="topbar-title-row">
+          <h1 class="p-h1">JobSearch</h1>
+          <span class="p-mono topbar-sub" id="topbar-sub">Local AI Job Ledger</span>
+        </div>
+        <div class="topbar-meta" id="meta-line">
+          <span id="summary-counts">Loading listings...</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="p-badge b-skipped p-mono" id="sync-mode-badge" title="Tracker storage mode">○ Local Only</span>
+        <span class="p-badge b-saved" id="cnt-saved">★ 0 Saved</span>
+        <span class="p-badge b-applied" id="cnt-applied">✓ 0 Applied</span>
+
+        <div class="p-seg-bar view-switch" role="group" aria-label="Dashboard layout mode">
+          <button type="button" class="p-seg-btn active" data-view="a1" aria-pressed="true">
+            <span class="p-mono">A1</span> · Index Ledger
+          </button>
+          <button type="button" class="p-seg-btn" data-view="1c" aria-pressed="false">
+            <span class="p-mono">1C</span> · Tabular Matrix
+          </button>
+        </div>
+
+        <button type="button" class="p-btn p-btn-sm" id="btn-scan-now" title="Copy /job-search:scan or run configured connector">↻ Scan Jobs</button>
+        <input type="file" id="json-input" accept=".json,application/json" class="sr-only" aria-label="Select a jobs.json file" />
+        <button type="button" class="p-btn p-btn-sm" id="btn-pick-json">↑ Load JSON</button>
+      </div>
+    </header>
+
+    <div class="load-alert" id="load-alert" role="alert">
+      <span id="load-alert-text"></span>
+      <button type="button" class="p-btn p-btn-xs" id="btn-dismiss-alert">Dismiss</button>
+    </div>
+
+    <div class="p-filter-row" role="search" aria-label="Filter job listings">
+      <div class="p-search-wrap">
+        <input
+          type="search"
+          id="f-search"
+          class="p-control p-search"
+          placeholder="Search title, company, skill, location, or source..."
+          aria-label="Search job listings"
+        />
+      </div>
+
+      <select id="f-location" class="p-control" aria-label="Filter by location">
+        <option value="all">All Locations</option>
+      </select>
+
+      <select id="f-category" class="p-control" aria-label="Filter by category">
+        <option value="all">All Categories</option>
+      </select>
+
+      <select id="f-workmode" class="p-control" aria-label="Filter by work mode">
+        <option value="all">All Work Modes</option>
+        <option value="On-site">On-site</option>
+        <option value="Hybrid">Hybrid</option>
+        <option value="Remote">Remote / WFH</option>
+      </select>
+
+      <div class="p-seg-bar" id="status-seg-bar" role="group" aria-label="Filter by status">
+        <button type="button" class="p-seg-btn active" data-status-filter="active" aria-pressed="true">Active <span class="p-mono seg-count" data-count-for="active">0</span></button>
+        <button type="button" class="p-seg-btn" data-status-filter="new" aria-pressed="false">New <span class="p-mono seg-count" data-count-for="new">0</span></button>
+        <button type="button" class="p-seg-btn" data-status-filter="saved" aria-pressed="false">Saved <span class="p-mono seg-count" data-count-for="saved">0</span></button>
+        <button type="button" class="p-seg-btn" data-status-filter="applied" aria-pressed="false">Applied <span class="p-mono seg-count" data-count-for="applied">0</span></button>
+        <button type="button" class="p-seg-btn" data-status-filter="all" aria-pressed="false">All <span class="p-mono seg-count" data-count-for="all">0</span></button>
+      </div>
+
+      <select id="f-sort" class="p-control" aria-label="Sort listings">
+        <option value="score">Sort: Match Score</option>
+        <option value="date">Sort: Most Recent</option>
+      </select>
+    </div>
+
+    <main id="main-view" aria-live="polite"></main>
+  </div>
+
+  <div class="drawer-backdrop" id="job-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-job-title">
+    <div class="drawer-sheet">
+      <div class="drawer-top">
+        <span class="p-mono" style="font-size:11px;color:var(--p-muted);">JOB DOSSIER · 1C</span>
+        <button type="button" class="p-btn p-btn-sm" id="btn-close-drawer">✕ Close</button>
+      </div>
+      <div id="drawer-body"></div>
+    </div>
+  </div>
+
+  <script id="embedded-jobs" type="application/json">
+{"meta":{"schema_version":1,"last_scan_at":"","window_start":"","window_end":"","candidate":"","total_jobs":0,"active_jobs":0,"archived_jobs":0,"pruned_jobs":0,"new_jobs":0},"jobs":[]}
+  </script>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "jobsearch_tracker_v1";
+      let statusMap = loadStatusMap();
+      let trackerEntries = {};
+      let serverMode = false;
+      let hasConnector = false;
+      let scanRunning = false;
+      let scanPollTimer = null;
+      let store = { meta: {}, jobs: [] };
+      let sourceLabel = "snapshot";
+      let viewMode = "a1";
+      let statusFilter = "active";
+      let selectedId = null;
+      let drawerOpen = false;
+      let lastDrawerTrigger = null;
+
+      const els = {
+        topbarSub: document.getElementById("topbar-sub"),
+        metaLine: document.getElementById("meta-line"),
+        syncBadge: document.getElementById("sync-mode-badge"),
+        btnScanNow: document.getElementById("btn-scan-now"),
+        cntSaved: document.getElementById("cnt-saved"),
+        cntApplied: document.getElementById("cnt-applied"),
+        loadAlert: document.getElementById("load-alert"),
+        loadAlertText: document.getElementById("load-alert-text"),
+        search: document.getElementById("f-search"),
+        location: document.getElementById("f-location"),
+        category: document.getElementById("f-category"),
+        workmode: document.getElementById("f-workmode"),
+        sort: document.getElementById("f-sort"),
+        statusBar: document.getElementById("status-seg-bar"),
+        main: document.getElementById("main-view"),
+        drawer: document.getElementById("job-drawer"),
+        drawerBody: document.getElementById("drawer-body"),
+        btnCloseDrawer: document.getElementById("btn-close-drawer"),
+        jsonInput: document.getElementById("json-input"),
+        dropOverlay: document.getElementById("drop-overlay"),
+      };
+
+      function loadStatusMap() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+        catch { return {}; }
+      }
+
+      function saveStatusMap() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap)); } catch {}
+      }
+
+      function buildJobSnapshot(job) {
+        return {
+          title: job.title || "",
+          company: job.company || "",
+          location: job.location || "",
+          salary: job.salary || "",
+          source: job.source || "",
+          url: job.url || "",
+        };
+      }
+
+      function getTrackerStatus(job) {
+        return trackerEntries[job.id]?.status || statusMap[job.id] || statusMap[job.url] || "none";
+      }
+
+      function getPreparedDir(job) {
+        return trackerEntries[job.id]?.prepared_dir || "";
+      }
+
+      function setTrackerStatus(job, nextStatus) {
+        const current = getTrackerStatus(job);
+        const nextVal = current === nextStatus ? null : nextStatus;
+        if (job.url) delete statusMap[job.url];
+        if (nextVal === null) {
+          delete statusMap[job.id];
+          delete trackerEntries[job.id];
+        } else {
+          statusMap[job.id] = nextVal;
+          trackerEntries[job.id] = {
+            ...(trackerEntries[job.id] || {}),
+            status: nextVal,
+            snapshot: buildJobSnapshot(job),
+          };
+        }
+        saveStatusMap();
+
+        if (serverMode) {
+          fetch("/api/tracker", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              job_id: job.id,
+              status: nextVal,
+              snapshot: buildJobSnapshot(job),
+            }),
+          })
+            .then((res) => {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+            })
+            .catch((err) => {
+              showAlert("Failed to save to data/tracker.json: " + err.message);
+            });
+        }
+      }
+
+      function updateSyncUi() {
+        if (els.syncBadge) {
+          els.syncBadge.textContent = serverMode ? "● Disk Sync" : "○ Local Only";
+          els.syncBadge.className = `p-badge p-mono ${serverMode ? "b-score-high" : "b-skipped"}`;
+          els.syncBadge.title = serverMode
+            ? "Connected to local server: tracker status auto-saves to data/tracker.json"
+            : "Offline file mode: status saved to browser only (open via dashboard.bat or ./dashboard.sh for disk sync)";
+        }
+        if (els.btnScanNow) {
+          els.btnScanNow.disabled = scanRunning;
+          if (scanRunning) {
+            els.btnScanNow.textContent = "↻ Scanning...";
+          } else if (serverMode && hasConnector) {
+            els.btnScanNow.textContent = "↻ Scan Now";
+            els.btnScanNow.title = "Run configured local job connector now";
+          } else {
+            els.btnScanNow.textContent = "↻ Copy /scan";
+            els.btnScanNow.title = "Copy /job-search:scan command to run in your AI agent";
+          }
+        }
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function isSafeUrl(url) {
+        return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+      }
+
+      function formatScanTime(iso) {
+        if (!iso || typeof iso !== "string") return "-";
+        return iso.slice(0, 16).replace("T", " ");
+      }
+
+      function showAlert(msg, isInfo = false) {
+        els.loadAlertText.textContent = msg;
+        els.loadAlert.classList.toggle("info", isInfo);
+        els.loadAlert.classList.add("open");
+      }
+
+      function hideAlert() {
+        els.loadAlert.classList.remove("open", "info");
+      }
+
+      function copyText(text, btn, feedback = "Copied ✓") {
+        if (!text) return;
+        const done = () => {
+          if (!btn) return;
+          const orig = btn.textContent;
+          btn.textContent = feedback;
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        };
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { if (document.execCommand("copy")) done(); } catch {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function populateDynamicFilters() {
+        const prevLoc = els.location.value;
+        const locs = Array.from(new Set(store.jobs.map((j) => (j.location || "").trim()).filter(Boolean))).sort();
+        els.location.innerHTML = '<option value="all">All Locations</option><option value="__remote__">Remote / WFH</option>';
+        for (const loc of locs) {
+          const opt = document.createElement("option");
+          opt.value = loc;
+          opt.textContent = loc;
+          els.location.appendChild(opt);
+        }
+        if (prevLoc === "__remote__" || locs.includes(prevLoc)) els.location.value = prevLoc;
+
+        const prevCat = els.category.value;
+        const cats = Array.from(new Set(store.jobs.map((j) => (j.category || "").trim()).filter(Boolean))).sort();
+        els.category.innerHTML = '<option value="all">All Categories</option>';
+        for (const c of cats) {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          els.category.appendChild(opt);
+        }
+        if (cats.includes(prevCat)) els.category.value = prevCat;
+      }
+
+      function getCounts() {
+        let active = 0, fresh = 0, saved = 0, applied = 0;
+        for (const j of store.jobs) {
+          const st = getTrackerStatus(j);
+          const isInactive = j.status === "expired" || j.status === "archived";
+          if (st !== "skipped" && !isInactive) active++;
+          if (j.is_new && !isInactive) fresh++;
+          if (st === "saved") saved++;
+          if (st === "applied") applied++;
+        }
+        return { active, fresh, saved, applied, total: store.jobs.length };
+      }
+
+      function getFilteredJobs() {
+        const q = els.search.value.trim().toLowerCase();
+        const terms = q ? q.split(/\s+/) : [];
+        const locSel = els.location.value;
+        const cat = els.category.value;
+        const wm = els.workmode.value.toLowerCase();
+        const sortBy = els.sort.value;
+
+        const filtered = store.jobs.filter((j) => {
+          const userSt = getTrackerStatus(j);
+          const isInactive = j.status === "expired" || j.status === "archived";
+          if (statusFilter === "active" && (userSt === "skipped" || isInactive)) return false;
+          if (statusFilter === "new" && (!j.is_new || isInactive)) return false;
+          if (statusFilter === "saved" && userSt !== "saved") return false;
+          if (statusFilter === "applied" && userSt !== "applied") return false;
+          if (cat !== "all" && j.category !== cat) return false;
+
+          if (locSel === "__remote__") {
+            const hayLoc = `${j.work_mode || ""} ${j.location || ""} ${j.title || ""}`.toLowerCase();
+            if (!/remote|work from home|wfh/.test(hayLoc)) return false;
+          } else if (locSel !== "all" && (j.location || "").trim() !== locSel) {
+            return false;
+          }
+
+          if (wm !== "all") {
+            const jwm = (j.work_mode || "").toLowerCase();
+            if (wm === "remote" && !/remote|wfh|work from home/.test(jwm)) return false;
+            if (wm !== "remote" && !jwm.includes(wm)) return false;
+          }
+
+          if (terms.length) {
+            const hay = [
+              j.title, j.company, j.location, j.source, j.category, j.summary,
+              ...(j.skills || []), ...(j.responsibilities || []), ...(j.requirements || []),
+            ].join(" ").toLowerCase();
+            if (!terms.every((term) => hay.includes(term))) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          const sa = a.match?.score ?? 0;
+          const sb = b.match?.score ?? 0;
+          if (sortBy === "date") {
+            return (b.posted_date || "").localeCompare(a.posted_date || "") || sb - sa;
+          }
+          return sb - sa || (b.posted_date || "").localeCompare(a.posted_date || "");
+        });
+
+        return filtered;
+      }
+
+      function renderHeaderMeta(counts, filteredCount) {
+        const m = store.meta || {};
+        els.topbarSub.textContent = `Local AI Job Ledger · ${sourceLabel}`;
+        const parts = [
+          `<strong style="color:var(--p-ink)">Showing ${filteredCount} of ${store.jobs.length}</strong>`,
+          m.candidate ? `Candidate: <strong style="color:var(--p-ink)">${esc(m.candidate)}</strong>` : "",
+          m.active_jobs !== undefined ? `<span class="p-mono">Active: ${esc(m.active_jobs)}</span>` : "",
+          m.new_jobs !== undefined ? `<span class="p-mono">New: ${esc(m.new_jobs)}</span>` : "",
+          m.last_scan_at ? `<span class="p-mono">Last scan: ${esc(formatScanTime(m.last_scan_at))}</span>` : "",
+        ].filter(Boolean);
+        els.metaLine.innerHTML = parts.join(" · ");
+
+        els.cntSaved.textContent = `★ ${counts.saved} Saved`;
+        els.cntApplied.textContent = `✓ ${counts.applied} Applied`;
+
+        els.statusBar.querySelectorAll("[data-status-filter]").forEach((btn) => {
+          const key = btn.dataset.statusFilter;
+          const isAct = key === statusFilter;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-pressed", String(isAct));
+          const countEl = btn.querySelector("[data-count-for]");
+          if (countEl) {
+            countEl.textContent = key === "active" ? counts.active
+              : key === "new" ? counts.fresh
+              : key === "saved" ? counts.saved
+              : key === "applied" ? counts.applied
+              : counts.total;
+          }
+        });
+
+        document.querySelectorAll(".view-switch [data-view]").forEach((btn) => {
+          const isAct = btn.dataset.view === viewMode;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-pressed", String(isAct));
+        });
+      }
+
+      function statusBadgesHtml(job) {
+        const st = getTrackerStatus(job);
+        const prepDir = getPreparedDir(job);
+        let out = "";
+        if (job.is_new) out += '<span class="p-badge b-new">NEW</span>';
+        if (job.status === "archived") out += '<span class="p-badge b-neutral">Archived (&gt;30d)</span>';
+        else if (job.status === "expired") out += '<span class="p-badge b-accent">Expired</span>';
+        if (st === "saved") out += '<span class="p-badge b-saved">★ Saved</span>';
+        if (st === "applied") out += '<span class="p-badge b-applied">✓ Applied</span>';
+        if (st === "skipped") out += '<span class="p-badge b-skipped">Skipped</span>';
+        if (prepDir) out += '<span class="p-badge b-score-high">✦ Prepared</span>';
+        return out;
+      }
+
+      function triageButtonsHtml(job, compact) {
+        const st = getTrackerStatus(job);
+        const cls = compact ? "p-triage p-btn-xs" : "p-triage";
+        return `
+          <div style="display:inline-flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Mark application status" data-stop-card="true">
+            <button type="button" class="${cls}" data-triage-job="${esc(job.id)}" data-act="saved" data-active="${st === "saved"}" aria-pressed="${st === "saved"}">★ ${compact ? "Save" : "Saved"}</button>
+            <button type="button" class="${cls}" data-triage-job="${esc(job.id)}" data-act="applied" data-active="${st === "applied"}" aria-pressed="${st === "applied"}">✓ Applied</button>
+            <button type="button" class="${cls}" data-triage-job="${esc(job.id)}" data-act="skipped" data-active="${st === "skipped"}" aria-pressed="${st === "skipped"}">Skip</button>
+          </div>`;
+      }
+
+      function renderScoreMeter(score) {
+        const filled = Math.round((Math.max(0, Math.min(100, score)) / 100) * 8);
+        let html = `<span class="score-meter" aria-label="Score ${score}">`;
+        for (let i = 1; i <= 8; i++) {
+          html += `<span class="score-pip ${i <= filled ? "on" : ""} ${i >= 7 && i <= filled ? "hi" : ""}"></span>`;
+        }
+        return html + "</span>";
+      }
+
+      function buildDetailContent(job, isDrawer) {
+        const titleId = isDrawer ? 'id="drawer-job-title"' : "";
+        if (!job) {
+          if (store.jobs.length === 0) {
+            return `
+              <div style="padding:40px 20px;text-align:center;color:var(--p-muted);" role="status">
+                <div ${titleId} style="font-family:var(--p-font-display);font-size:18px;font-weight:700;color:var(--p-ink);margin-bottom:8px;">Workspace ready — no listings scanned yet</div>
+                <div style="font-size:13px;max-width:460px;margin:0 auto 14px;">Run <code class="p-mono">/job-search:setup</code> to configure your profile, then run <code class="p-mono">/job-search:scan</code> in your AI agent to populate curated jobs.</div>
+              </div>`;
+          }
+          return `
+            <div style="padding:36px 20px;text-align:center;color:var(--p-muted);" role="status">
+              <div ${titleId} style="font-weight:700;color:var(--p-ink);margin-bottom:6px;">No matching job selected</div>
+              <div style="font-size:13px;margin-bottom:12px;">Reset active filters to view listings again.</div>
+              <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btn-reset-filters">Reset Filters</button>
+            </div>`;
+        }
+
+        const score = job.match?.score ?? 0;
+        const conf = job.match?.confidence || "Medium";
+        const reasons = job.match?.reasons || [];
+        const skills = job.skills || [];
+        const resp = job.responsibilities || [];
+        const reqs = job.requirements || [];
+        const prepDir = getPreparedDir(job);
+
+        return `
+          <div class="det-head">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="p-badge ${score >= 85 ? "b-score-high" : "b-score-mid"}">SCORE ${score}/100 · ${esc(conf)}</span>
+                <span class="p-badge b-neutral">${esc(job.source || "-")}</span>
+                <span class="p-badge b-neutral">${esc(job.category || "-")}</span>
+                ${statusBadgesHtml(job)}
+              </div>
+              <h2 class="det-title" ${titleId}>${esc(job.title)}</h2>
+              <div class="det-sub">${esc(job.company)} · ${esc(job.location)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${job.url ? `<button type="button" class="p-btn p-btn-sm" data-copy-url="${esc(job.url)}">Copy Link</button>` : ""}
+              ${isSafeUrl(job.url)
+                ? `<a class="p-btn p-btn-primary p-btn-sm" href="${esc(job.url)}" target="_blank" rel="noopener noreferrer">Open Job ↗</a>`
+                : `<span class="p-badge b-neutral">Link unavailable</span>`}
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            ${triageButtonsHtml(job, false)}
+            ${prepDir ? `<span class="p-mono" style="font-size:11.5px;color:var(--p-good);">Prepared kit: ${esc(prepDir)}</span>` : ""}
+          </div>
+
+          ${(reasons.length || job.match?.priority) ? `
+            <div class="det-match-box">
+              <h3>Why This Matches Your Profile${job.match?.priority ? " · " + esc(job.match.priority) : ""}</h3>
+              ${reasons.length ? `<ul>${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+            </div>` : ""}
+
+          <div class="det-facts">
+            <div class="det-fact"><div class="det-fact-lbl">Salary Range</div><div class="det-fact-val">${esc(job.salary || "Not specified")}</div></div>
+            <div class="det-fact"><div class="det-fact-lbl">Mode &amp; Type</div><div class="det-fact-val">${esc(job.work_mode || "-")} · ${esc(job.job_type || "-")}</div></div>
+            <div class="det-fact"><div class="det-fact-lbl">Experience</div><div class="det-fact-val">${esc(job.experience || "-")}</div></div>
+            <div class="det-fact"><div class="det-fact-lbl">Posted / Deadline</div><div class="det-fact-val">${esc(job.posted_date || "-")} → ${esc(job.deadline || "Not specified")}</div></div>
+            <div class="det-fact"><div class="det-fact-lbl">Source</div><div class="det-fact-val">${esc(job.source || "-")}</div></div>
+          </div>
+
+          ${skills.length ? `
+            <div class="det-skills" aria-label="Skills and competencies">
+              ${skills.map((s) => `<span class="det-skill">${esc(s)}</span>`).join("")}
+            </div>` : ""}
+
+          <div class="det-section">
+            <h3>Summary &amp; Responsibilities</h3>
+            ${job.summary ? `<p style="margin:0 0 8px;font-size:13.5px;color:var(--p-muted);">${esc(job.summary)}</p>` : ""}
+            ${resp.length
+              ? `<ul class="det-list">${resp.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+              : (!job.summary ? '<p class="det-empty-note">Open the original listing for full role details.</p>' : "")}
+
+            <h3>Qualifications &amp; Requirements</h3>
+            ${reqs.length
+              ? `<ul class="det-list">${reqs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+              : '<p class="det-empty-note">Open the original listing for complete qualifications.</p>'}
+          </div>`;
+      }
+
+      function wireDetailEvents(container) {
+        if (!container) return;
+        container.querySelector("#btn-reset-filters")?.addEventListener("click", resetFilters);
+        container.querySelectorAll("[data-copy-url]").forEach((btn) => {
+          btn.addEventListener("click", () => copyText(btn.dataset.copyUrl, btn, "Link Copied ✓"));
+        });
+        container.querySelectorAll("[data-triage-job]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const jobId = btn.dataset.triageJob;
+            const act = btn.dataset.act;
+            const job = store.jobs.find((j) => j.id === jobId);
+            if (!job) return;
+            setTrackerStatus(job, act);
+            render({ preserveScroll: true });
+            const restoreTarget = Array.from(container.querySelectorAll("[data-triage-job]"))
+              .find((el) => el.dataset.triageJob === jobId && el.dataset.act === act);
+            if (restoreTarget && document.activeElement !== restoreTarget) restoreTarget.focus();
+          });
+        });
+      }
+
+      function selectA1Job(jobId) {
+        const activeJob = getFilteredJobs().find((j) => j.id === jobId);
+        if (!activeJob) return;
+        const changed = selectedId !== jobId;
+        selectedId = jobId;
+
+        const listEl = document.getElementById("a1-list");
+        if (listEl) {
+          listEl.querySelectorAll("[data-select-job]").forEach((btn) => {
+            const isSel = btn.dataset.selectJob === jobId;
+            btn.classList.toggle("is-selected", isSel);
+            if (isSel) btn.setAttribute("aria-current", "true");
+            else btn.removeAttribute("aria-current");
+          });
+        }
+
+        const detailEl = document.getElementById("a1-detail");
+        if (detailEl) {
+          detailEl.innerHTML = buildDetailContent(activeJob, false);
+          detailEl.dataset.jobId = activeJob.id;
+          if (changed) detailEl.scrollTop = 0;
+          wireDetailEvents(detailEl);
+          if (window.innerWidth <= 860) {
+            detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      function renderA1(jobs, preserveScroll = false) {
+        const activeJob = jobs.find((j) => j.id === selectedId) || null;
+        const listHtml = jobs.length
+          ? jobs.map((j, i) => {
+              const isSel = j.id === activeJob?.id;
+              const st = getTrackerStatus(j);
+              const isDim = st === "skipped" || j.status === "expired";
+              const score = j.match?.score ?? 0;
+              const num = String(i + 1).padStart(2, "0");
+              const hasSalary = j.salary && !/^(not specified|tidak dicantumkan)$/i.test(j.salary);
+
+              return `
+                <button type="button" class="p-card ${isSel ? "is-selected" : ""} ${isDim ? "is-skipped" : ""}" data-select-job="${esc(j.id)}" ${isSel ? 'aria-current="true"' : ""}>
+                  <div class="card-head">
+                    <div class="card-head-left">
+                      <span class="card-index">${num}</span>
+                      <div style="min-width:0;">
+                        <div class="card-title">${esc(j.title)}</div>
+                        <div class="card-company">${esc(j.company)}</div>
+                      </div>
+                    </div>
+                    <span class="p-badge ${score >= 85 ? "b-score-high" : "b-score-mid"}">${score}</span>
+                  </div>
+                  <div class="card-meta">
+                    <span>${esc(j.location)}</span>
+                    <span>· ${esc(j.work_mode)}</span>
+                    ${hasSalary ? `<span class="card-salary">· ${esc(j.salary)}</span>` : ""}
+                  </div>
+                  <div class="card-badges">
+                    ${statusBadgesHtml(j)}
+                    ${(j.skills || []).slice(0, 3).map((s) => `<span class="p-badge b-neutral p-mono" style="font-size:10.5px;">${esc(s)}</span>`).join("")}
+                  </div>
+                </button>`;
+            }).join("")
+          : `<div class="p-surface" style="padding:28px;text-align:center;color:var(--p-muted);" role="status">
+               <div style="font-weight:700;color:var(--p-ink);margin-bottom:6px;">${store.jobs.length === 0 ? "No listings yet" : "No matching jobs"}</div>
+               ${store.jobs.length === 0
+                 ? '<div style="font-size:12.5px;">Run <code class="p-mono">/job-search:scan</code> in your AI agent.</div>'
+                 : '<button type="button" class="p-btn p-btn-sm p-btn-primary" id="btn-reset-filters" style="margin-top:8px;">Reset Filters</button>'}
+             </div>`;
+
+        let listEl = document.getElementById("a1-list");
+        let detailEl = document.getElementById("a1-detail");
+        if (!listEl || !detailEl) {
+          els.main.innerHTML = `
+            <div class="ly-split">
+              <section class="ly-list-scroll" id="a1-list" aria-label="Job listings"></section>
+              <aside class="p-surface ly-detail-sticky" id="a1-detail" aria-label="Job details"></aside>
+            </div>`;
+          listEl = document.getElementById("a1-list");
+          detailEl = document.getElementById("a1-detail");
+          listEl.addEventListener("click", (e) => {
+            if (e.target.closest("#btn-reset-filters")) {
+              resetFilters();
+              return;
+            }
+            const btn = e.target.closest("[data-select-job]");
+            if (btn) selectA1Job(btn.dataset.selectJob);
+          });
+        }
+
+        const prevListScroll = preserveScroll ? listEl.scrollTop : 0;
+        const prevDetailScroll = (preserveScroll && detailEl.dataset.jobId === (activeJob?.id || ""))
+          ? detailEl.scrollTop
+          : 0;
+
+        listEl.innerHTML = listHtml;
+        detailEl.innerHTML = buildDetailContent(activeJob, false);
+        detailEl.dataset.jobId = activeJob?.id || "";
+
+        listEl.scrollTop = prevListScroll;
+        detailEl.scrollTop = prevDetailScroll;
+        wireDetailEvents(detailEl);
+      }
+
+      function render1C(jobs) {
+        const activeJob = jobs.find((j) => j.id === selectedId) || null;
+        const rowsHtml = jobs.length
+          ? jobs.map((j) => {
+              const isSel = j.id === activeJob?.id;
+              const st = getTrackerStatus(j);
+              const isDim = st === "skipped" || j.status === "expired";
+              const score = j.match?.score ?? 0;
+              const prepDir = getPreparedDir(j);
+
+              return `
+                <tr class="job-tr ${isSel ? "is-selected" : ""} ${isDim ? "is-skipped" : ""}" data-select-job="${esc(j.id)}" tabindex="0">
+                  <td style="white-space:nowrap;">
+                    <div style="display:flex;align-items:center;gap:7px;">
+                      <span class="p-badge ${score >= 85 ? "b-score-high" : "b-score-mid"}">${score}</span>
+                      ${renderScoreMeter(score)}
+                    </div>
+                  </td>
+                  <td>
+                    <div style="font-weight:700;color:var(--p-ink);">
+                      ${esc(j.title)}
+                      ${j.is_new ? '<span class="p-badge b-new" style="margin-left:4px;">NEW</span>' : ""}
+                      ${prepDir ? '<span class="p-badge b-score-high" style="margin-left:4px;">✦ Prepared</span>' : ""}
+                      ${j.status === "archived"
+                        ? '<span class="p-badge b-neutral" style="margin-left:4px;">Archived (&gt;30d)</span>'
+                        : (j.status === "expired" ? '<span class="p-badge b-accent" style="margin-left:4px;">Expired</span>' : "")}
+                    </div>
+                    <div style="font-size:12px;color:var(--p-muted);">${esc(j.company)} · ${esc(j.source)}</div>
+                  </td>
+                  <td>
+                    <div style="font-size:12.5px;">${esc(j.location)}</div>
+                    <span class="p-badge b-neutral" style="margin-top:2px;">${esc(j.work_mode)}</span>
+                  </td>
+                  <td class="p-mono td-salary">${esc(j.salary || "Not specified")}</td>
+                  <td>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:210px;">
+                      ${(j.skills || []).slice(0, 3).map((s) => `<span class="p-badge b-neutral p-mono" style="font-size:10.5px;">${esc(s)}</span>`).join("")}
+                    </div>
+                  </td>
+                  <td>${triageButtonsHtml(j, true)}</td>
+                </tr>`;
+            }).join("")
+          : `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--p-muted);">
+               ${store.jobs.length === 0
+                 ? 'No listings yet. Run <code class="p-mono">/job-search:scan</code> in your AI agent.'
+                 : 'No matching jobs. <button type="button" class="p-btn p-btn-xs p-btn-primary" id="btn-reset-filters" style="margin-left:6px;">Reset Filters</button>'}
+             </td></tr>`;
+
+        els.main.innerHTML = `
+          <section class="p-surface ly-table-wrap" aria-label="Job listings table">
+            <table class="p-table">
+              <thead>
+                <tr>
+                  <th>Score</th>
+                  <th>Role &amp; Company</th>
+                  <th>Location &amp; Mode</th>
+                  <th>Salary</th>
+                  <th>Key Skills</th>
+                  <th>Triage</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </section>`;
+
+        els.main.querySelector("#btn-reset-filters")?.addEventListener("click", resetFilters);
+        els.main.querySelectorAll("[data-triage-job]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const job = store.jobs.find((j) => j.id === btn.dataset.triageJob);
+            if (!job) return;
+            setTrackerStatus(job, btn.dataset.act);
+            render();
+          });
+        });
+
+        const openRowDrawer = (row) => {
+          selectedId = row.dataset.selectJob;
+          openDrawer();
+        };
+        els.main.querySelectorAll("tr.job-tr").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop-card]")) return;
+            openRowDrawer(row);
+          });
+          row.addEventListener("keydown", (e) => {
+            if (e.target.closest("[data-stop-card]")) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openRowDrawer(row);
+            }
+          });
+        });
+
+        if (drawerOpen) syncDrawerContent(activeJob);
+      }
+
+      function syncDrawerContent(job) {
+        els.drawerBody.innerHTML = buildDetailContent(job, true);
+        wireDetailEvents(els.drawerBody);
+      }
+
+      function openDrawer() {
+        lastDrawerTrigger = selectedId;
+        drawerOpen = true;
+        render();
+        els.drawer.classList.add("open");
+        document.body.style.overflow = "hidden";
+        els.btnCloseDrawer.focus();
+      }
+
+      function closeDrawer(restoreFocus = true) {
+        if (!drawerOpen && !els.drawer.classList.contains("open")) return;
+        drawerOpen = false;
+        els.drawer.classList.remove("open");
+        document.body.style.overflow = "";
+        if (restoreFocus && lastDrawerTrigger) {
+          Array.from(els.main.querySelectorAll("tr.job-tr"))
+            .find((r) => r.dataset.selectJob === lastDrawerTrigger)?.focus();
+        }
+        lastDrawerTrigger = null;
+      }
+
+      function render(opts) {
+        const preserveScroll = Boolean(opts && opts.preserveScroll === true);
+        const filtered = getFilteredJobs();
+        if (!selectedId || !filtered.some((j) => j.id === selectedId)) {
+          selectedId = filtered[0]?.id || null;
+        }
+        const counts = getCounts();
+        renderHeaderMeta(counts, filtered.length);
+        if (viewMode === "1c") render1C(filtered);
+        else renderA1(filtered, preserveScroll);
+      }
+
+      function resetFilters() {
+        els.search.value = "";
+        els.location.value = "all";
+        els.category.value = "all";
+        els.workmode.value = "all";
+        statusFilter = "active";
+        els.sort.value = "score";
+        render();
+      }
+
+      function applyStore(nextStore, label) {
+        if (!nextStore || !Array.isArray(nextStore.jobs)) {
+          throw new Error("Invalid JSON format: 'jobs' must be an array.");
+        }
+        store = { meta: nextStore.meta || {}, jobs: nextStore.jobs };
+        sourceLabel = label;
+        hideAlert();
+        populateDynamicFilters();
+        render();
+      }
+
+      function syncStatusFromTracker(entries) {
+        trackerEntries = { ...(entries || {}) };
+        const nextMap = {};
+        for (const [jid, entry] of Object.entries(trackerEntries)) {
+          if (entry && entry.status) nextMap[jid] = entry.status;
+        }
+        statusMap = nextMap;
+        saveStatusMap();
+      }
+
+      async function migrateLegacyLocalStorage(jobs, serverEntries) {
+        const legacyMap = loadStatusMap();
+        const toMerge = {};
+        const valid = new Set(["saved", "applied", "skipped"]);
+        for (const j of jobs || []) {
+          if (!j || !j.id || serverEntries[j.id]) continue;
+          const legacySt = legacyMap[j.id] || (j.url ? legacyMap[j.url] : null);
+          if (valid.has(legacySt)) {
+            toMerge[j.id] = { status: legacySt, snapshot: buildJobSnapshot(j) };
+          }
+        }
+        if (!Object.keys(toMerge).length) return serverEntries;
+        try {
+          const res = await fetch("/api/tracker", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ merge: toMerge }),
+          });
+          if (res.ok) {
+            const body = await res.json();
+            return body.tracker?.entries || serverEntries;
+          }
+        } catch {}
+        return serverEntries;
+      }
+
+      function startScanPolling() {
+        if (scanPollTimer) clearInterval(scanPollTimer);
+        scanRunning = true;
+        updateSyncUi();
+        scanPollTimer = setInterval(async () => {
+          try {
+            const stRes = await fetch("/api/scan/status", { cache: "no-store" });
+            if (!stRes.ok) return;
+            const stBody = await stRes.json();
+            if (stBody.scan?.running) return;
+
+            clearInterval(scanPollTimer);
+            scanPollTimer = null;
+            scanRunning = false;
+
+            const stateRes = await fetch("/api/state", { cache: "no-store" });
+            if (stateRes.ok) {
+              const payload = await stateRes.json();
+              hasConnector = Boolean(payload.has_connector);
+              syncStatusFromTracker(payload.tracker?.entries || {});
+              applyStore(payload.jobs_store, "local server (data/tracker.json)");
+            }
+            if (stBody.scan?.last_error) {
+              showAlert("Connector scan failed: " + stBody.scan.last_error);
+            }
+            updateSyncUi();
+          } catch {}
+        }, 2500);
+      }
+
+      async function handleScanButtonClick() {
+        if (scanRunning) return;
+        if (!serverMode || !hasConnector) {
+          copyText("/job-search:scan", els.btnScanNow, "Copied /scan ✓");
+          showAlert("Copied /job-search:scan — run it in your AI agent to scan and update listings.", true);
+          return;
+        }
+        scanRunning = true;
+        hideAlert();
+        updateSyncUi();
+        try {
+          const res = await fetch("/api/scan", { method: "POST" });
+          if (res.status === 202 || res.status === 409) {
+            startScanPolling();
+            return;
+          }
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || "HTTP " + res.status);
+        } catch (err) {
+          scanRunning = false;
+          updateSyncUi();
+          showAlert("Failed to start connector scan: " + err.message);
+        }
+      }
+
+      async function bootstrap() {
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          try {
+            const apiRes = await fetch("/api/state", { cache: "no-store" });
+            if (apiRes.ok) {
+              const payload = await apiRes.json();
+              if (payload && payload.server_mode && payload.jobs_store) {
+                serverMode = true;
+                hasConnector = Boolean(payload.has_connector);
+                const mergedEntries = await migrateLegacyLocalStorage(
+                  payload.jobs_store.jobs,
+                  payload.tracker?.entries || {}
+                );
+                syncStatusFromTracker(mergedEntries);
+                applyStore(payload.jobs_store, "local server (data/tracker.json)");
+                if (payload.scan?.running) startScanPolling();
+                updateSyncUi();
+                return;
+              }
+            }
+          } catch {}
+
+          try {
+            const res = await fetch("./data/jobs.json", { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              applyStore(data, "data/jobs.json (live HTTP)");
+              updateSyncUi();
+              return;
+            }
+          } catch {}
+        }
+
+        const embedded = document.getElementById("embedded-jobs");
+        if (embedded && embedded.textContent.trim()) {
+          try {
+            const data = JSON.parse(embedded.textContent);
+            applyStore(data, "embedded snapshot");
+          } catch (err) {
+            showAlert("Failed to parse embedded snapshot: " + err.message);
+          }
+        }
+        updateSyncUi();
+      }
+
+      async function handleJsonFile(file) {
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".json")) {
+          showAlert("File must be in .json format");
+          return;
+        }
+        try {
+          const data = JSON.parse(await file.text());
+          applyStore(data, file.name);
+        } catch (err) {
+          showAlert("Failed to load " + file.name + ": " + err.message);
+        } finally {
+          els.jsonInput.value = "";
+        }
+      }
+
+      document.querySelectorAll(".view-switch [data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.view;
+          if (next === viewMode) return;
+          viewMode = next;
+          if (viewMode === "a1") closeDrawer(false);
+          render();
+        });
+      });
+
+      els.statusBar.querySelectorAll("[data-status-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          statusFilter = btn.dataset.statusFilter;
+          render();
+        });
+      });
+
+      els.search.addEventListener("input", render);
+      [els.location, els.category, els.workmode, els.sort].forEach((sel) => {
+        sel.addEventListener("change", render);
+      });
+
+      els.btnCloseDrawer.addEventListener("click", () => closeDrawer(true));
+      els.drawer.addEventListener("click", (e) => {
+        if (e.target === els.drawer) closeDrawer(true);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawerOpen) closeDrawer(true);
+      });
+
+      els.btnScanNow.addEventListener("click", handleScanButtonClick);
+      document.getElementById("btn-pick-json").addEventListener("click", () => els.jsonInput.click());
+      els.jsonInput.addEventListener("change", (e) => handleJsonFile(e.target.files?.[0]));
+      document.getElementById("btn-dismiss-alert").addEventListener("click", hideAlert);
+
+      window.addEventListener("dragover", (e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+        els.dropOverlay.classList.add("active");
+      });
+      window.addEventListener("dragleave", (e) => {
+        if (e.relatedTarget === null) els.dropOverlay.classList.remove("active");
+      });
+      window.addEventListener("drop", (e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        e.preventDefault();
+        els.dropOverlay.classList.remove("active");
+        handleJsonFile(e.dataTransfer.files[0]);
+      });
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

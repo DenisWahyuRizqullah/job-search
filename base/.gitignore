@@ -1,0 +1,13 @@
+# Personal job search data and generated application kits (keep private!)
+data/profile.json
+data/jobs.json
+data/tracker.json
+applications/
+
+# Runtime & OS clutter
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
