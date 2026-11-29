@@ -37,19 +37,19 @@ A zero-dependency, multi-agent plugin that turns any folder on your machine into
 Install directly from GitHub:
 
 ```bash
-agy plugin install https://github.com/your-username/job-search-plugin
+agy plugin install https://github.com/DenisWahyuRizqullah/job-search
 ```
 
 Or clone manually into your Antigravity plugins folder:
 
 ```bash
-git clone https://github.com/your-username/job-search-plugin.git ~/.gemini/config/plugins/job-search
+git clone https://github.com/DenisWahyuRizqullah/job-search.git ~/.gemini/config/plugins/job-search
 ```
 
 *(Windows PowerShell)*:
 
 ```powershell
-git clone https://github.com/your-username/job-search-plugin.git "$env:USERPROFILE\.gemini\config\plugins\job-search"
+git clone https://github.com/DenisWahyuRizqullah/job-search.git "$env:USERPROFILE\.gemini\config\plugins\job-search"
 ```
 
 ### Option 2 — Claude Code
@@ -57,8 +57,8 @@ git clone https://github.com/your-username/job-search-plugin.git "$env:USERPROFI
 This repository includes `.claude-plugin/plugin.json` alongside `skills/`. Add it as a local plugin directory or marketplace repo:
 
 ```bash
-git clone https://github.com/your-username/job-search-plugin.git
-claude --plugin-dir ./job-search-plugin
+git clone https://github.com/DenisWahyuRizqullah/job-search.git
+claude --plugin-dir ./job-search
 ```
 
 ### Option 3 — Cursor, Codex, Gemini CLI, or Other `SKILL.md` Agents
@@ -66,7 +66,7 @@ claude --plugin-dir ./job-search-plugin
 Clone the repository and point your agent's skill loader to the `skills/` folder (keep the `base/` sibling folder intact so `skills/setup/SKILL.md` can copy it automatically):
 
 ```bash
-git clone https://github.com/your-username/job-search-plugin.git
+git clone https://github.com/DenisWahyuRizqullah/job-search.git
 ```
 
 ---

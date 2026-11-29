@@ -1,6 +1,6 @@
-# Contributing to `job-search-plugin`
+# Contributing to `job-search`
 
-Thank you for helping improve `job-search-plugin`!
+Thank you for helping improve `job-search`!
 
 ## Guiding Principles
 
