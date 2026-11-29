@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "last_scan_at": "",
+    "window_start": "",
+    "window_end": "",
+    "candidate": "",
+    "total_jobs": 0,
+    "active_jobs": 0,
+    "archived_jobs": 0,
+    "pruned_jobs": 0,
+    "new_jobs": 0
+  },
+  "jobs": []
+}

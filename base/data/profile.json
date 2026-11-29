@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "setup_completed": false,
+  "candidate": {
+    "name": "",
+    "cv_path": "",
+    "education": "",
+    "experience_summary": [],
+    "languages": []
+  },
+  "search": {
+    "days_back": 30,
+    "max_experience_years": 3,
+    "target_roles": [],
+    "backup_roles": [],
+    "skills_and_competencies": [],
+    "locations": {
+      "preferred": [],
+      "excluded": [],
+      "work_modes": ["On-site", "Hybrid", "Remote"]
+    },
+    "exclude_title_keywords": [
+      "senior",
+      "lead",
+      "principal",
+      "director",
+      "vp",
+      "head of"
+    ]
+  },
+  "scoring": {
+    "base_score": 45,
+    "skills": [],
+    "junior_bonus": 10,
+    "preferred_location_bonus": 5
+  },
+  "portals": {
+    "description": "Target job portals for AI agent searches. Primary portals are scanned first; additional portals are optional extras.",
+    "primary": [],
+    "additional": []
+  },
+  "optional_connector_cmd": ""
+}
